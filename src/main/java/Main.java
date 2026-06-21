@@ -6,34 +6,58 @@ public class Main {
         StringBuilder currentToken = new StringBuilder();
         boolean inSingleQuote = false;
         boolean inDoubleQuote = false;
-        boolean escaping = false;
         boolean inToken = false;
         
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
             
-            if (escaping) {
-                currentToken.append(c);
-                escaping = false;
-                inToken = true;
-            } else if (c == '\\' && !inSingleQuote && !inDoubleQuote) {
-                escaping = true;
-                inToken = true;
-            } else if (c == '\'' && !inDoubleQuote) {
-                inSingleQuote = !inSingleQuote;
-                inToken = true;
-            } else if (c == '"' && !inSingleQuote) {
-                inDoubleQuote = !inDoubleQuote;
-                inToken = true;
-            } else if (c == ' ' && !inSingleQuote && !inDoubleQuote) {
-                if (inToken) {
-                    tokens.add(currentToken.toString());
-                    currentToken.setLength(0);
-                    inToken = false;
+            if (inSingleQuote) {
+                if (c == '\'') {
+                    inSingleQuote = false;
+                } else {
+                    currentToken.append(c);
+                }
+            } else if (inDoubleQuote) {
+                if (c == '"') {
+                    inDoubleQuote = false;
+                } else if (c == '\\') {
+                    if (i + 1 < input.length()) {
+                        char next = input.charAt(i + 1);
+                        if (next == '\\' || next == '$' || next == '"' || next == '\n') {
+                            currentToken.append(next);
+                            i++; // skip next
+                        } else {
+                            currentToken.append(c); // append the backslash literally
+                        }
+                    } else {
+                        currentToken.append(c);
+                    }
+                } else {
+                    currentToken.append(c);
                 }
             } else {
-                currentToken.append(c);
-                inToken = true;
+                if (c == '\\') {
+                    if (i + 1 < input.length()) {
+                        currentToken.append(input.charAt(i + 1));
+                        i++;
+                        inToken = true;
+                    }
+                } else if (c == '\'') {
+                    inSingleQuote = true;
+                    inToken = true;
+                } else if (c == '"') {
+                    inDoubleQuote = true;
+                    inToken = true;
+                } else if (c == ' ') {
+                    if (inToken) {
+                        tokens.add(currentToken.toString());
+                        currentToken.setLength(0);
+                        inToken = false;
+                    }
+                } else {
+                    currentToken.append(c);
+                    inToken = true;
+                }
             }
         }
         if (inToken) {
