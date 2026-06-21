@@ -96,6 +96,20 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         while (true) {
+            for (int i = 0; i < backgroundJobs.size(); i++) {
+                Job job = backgroundJobs.get(i);
+                if (!job.process.isAlive()) {
+                    char sign = ' ';
+                    if (i == backgroundJobs.size() - 1) {
+                        sign = '+';
+                    } else if (i == backgroundJobs.size() - 2) {
+                        sign = '-';
+                    }
+                    System.out.println("[" + job.id + "]" + sign + "  Done                    " + job.command);
+                }
+            }
+            backgroundJobs.removeIf(j -> !j.process.isAlive());
+
             System.out.print("$ ");
             if (!scanner.hasNextLine()) {
                 break;
