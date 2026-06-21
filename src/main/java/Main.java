@@ -225,10 +225,21 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
+                java.util.List<Job> aliveJobs = new java.util.ArrayList<>();
                 for (Job job : backgroundJobs) {
                     if (job.process.isAlive()) {
-                        System.out.println("[" + job.id + "]+  Running                 " + job.command + " &");
+                        aliveJobs.add(job);
                     }
+                }
+                for (int i = 0; i < aliveJobs.size(); i++) {
+                    Job job = aliveJobs.get(i);
+                    char sign = ' ';
+                    if (i == aliveJobs.size() - 1) {
+                        sign = '+';
+                    } else if (i == aliveJobs.size() - 2) {
+                        sign = '-';
+                    }
+                    System.out.println("[" + job.id + "]" + sign + "  Running                 " + job.command + " &");
                 }
             } else {
                 String foundPath = getPath(command);
