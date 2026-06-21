@@ -40,10 +40,12 @@ public class Main {
                 System.exit(exitCode);
             } else if (command.equals("echo")) {
                 System.out.println(input.substring(command.length() + 1));
+            } else if (command.equals("pwd")) {
+                System.out.println(System.getProperty("user.dir"));
             } else if (command.equals("type")) {
                 if (parts.length > 1) {
                     String target = parts[1];
-                    if (target.equals("echo") || target.equals("exit") || target.equals("type")) {
+                    if (target.equals("echo") || target.equals("exit") || target.equals("type") || target.equals("pwd")) {
                         System.out.println(target + " is a shell builtin");
                     } else {
                         String foundPath = getPath(target);
