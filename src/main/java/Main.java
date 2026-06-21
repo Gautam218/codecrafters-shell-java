@@ -92,7 +92,35 @@ public class Main {
 
             java.util.List<String> tokens = parseInput(input);
             if (tokens.isEmpty()) continue;
+            
+            String redirectOutput = null;
+            for (int i = 0; i < tokens.size(); i++) {
+                if (tokens.get(i).equals(">") || tokens.get(i).equals("1>")) {
+                    if (i + 1 < tokens.size()) {
+                        redirectOutput = tokens.get(i + 1);
+                        tokens.remove(i);
+                        tokens.remove(i);
+                        break;
+                    }
+                }
+            }
+            
+            if (tokens.isEmpty()) continue;
             String command = tokens.get(0);
+
+            java.io.PrintStream originalOut = System.out;
+            java.io.PrintStream fileOut = null;
+            if (redirectOutput != null) {
+                java.io.File f = new java.io.File(redirectOutput);
+                if (!f.isAbsolute()) {
+                    f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
+                }
+                if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                fileOut = new java.io.PrintStream(new java.io.FileOutputStream(f));
+                System.setOut(fileOut);
+            }
+
+            try {
 
             if (command.equals("exit")) {
                 int exitCode = 0;
@@ -150,20 +178,32 @@ public class Main {
                         }
                     }
                 }
-            } else {
+                } else {
                 String foundPath = getPath(command);
                 if (foundPath != null) {
                     try {
                         ProcessBuilder pb = new ProcessBuilder(tokens);
                         pb.directory(new java.io.File(System.getProperty("user.dir")));
-                        pb.inheritIO();
+                        if (redirectOutput != null) {
+                            java.io.File f = new java.io.File(redirectOutput);
+                            if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
+                            pb.redirectOutput(f);
+                        } else {
+                            pb.inheritIO();
+                        }
                         Process process = pb.start();
                         process.waitFor();
                     } catch (Exception e) {
-                        System.out.println("Error: " + e.getMessage());
+                        originalOut.println("Error: " + e.getMessage());
                     }
                 } else {
-                    System.out.println(input + ": command not found");
+                    originalOut.println(input + ": command not found");
+                }
+            }
+            } finally {
+                if (fileOut != null) {
+                    fileOut.close();
+                    System.setOut(originalOut);
                 }
             }
         }
