@@ -193,7 +193,7 @@ public class Main {
             } else if (command.equals("type")) {
                 if (tokens.size() > 1) {
                     String target = tokens.get(1);
-                    if (target.equals("echo") || target.equals("exit") || target.equals("type") || target.equals("pwd") || target.equals("cd")) {
+                    if (target.equals("echo") || target.equals("exit") || target.equals("type") || target.equals("pwd") || target.equals("cd") || target.equals("jobs")) {
                         System.out.println(target + " is a shell builtin");
                     } else {
                         String foundPath = getPath(target);
@@ -204,7 +204,9 @@ public class Main {
                         }
                     }
                 }
-                } else {
+            } else if (command.equals("jobs")) {
+                // To be implemented
+            } else {
                 String foundPath = getPath(command);
                 if (foundPath != null) {
                     try {
