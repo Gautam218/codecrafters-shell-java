@@ -24,6 +24,8 @@ public class Main {
                     }
                 }
                 System.exit(exitCode);
+            } else if (command.equals("echo")) {
+                System.out.println(input.substring(command.length() + 1));
             } else {
                 System.out.println(input + ": command not found");
             }
