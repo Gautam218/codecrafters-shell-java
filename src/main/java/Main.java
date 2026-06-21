@@ -1,6 +1,20 @@
 import java.util.Scanner;
 
 public class Main {
+    private static String getPath(String command) {
+        String pathEnv = System.getenv("PATH");
+        if (pathEnv != null) {
+            String[] paths = pathEnv.split(java.io.File.pathSeparator);
+            for (String p : paths) {
+                java.io.File file = new java.io.File(p, command);
+                if (file.exists() && file.isFile() && file.canExecute()) {
+                    return file.getAbsolutePath();
+                }
+            }
+        }
+        return null;
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         while (true) {
@@ -32,18 +46,7 @@ public class Main {
                     if (target.equals("echo") || target.equals("exit") || target.equals("type")) {
                         System.out.println(target + " is a shell builtin");
                     } else {
-                        String pathEnv = System.getenv("PATH");
-                        String foundPath = null;
-                        if (pathEnv != null) {
-                            String[] paths = pathEnv.split(java.io.File.pathSeparator);
-                            for (String p : paths) {
-                                java.io.File file = new java.io.File(p, target);
-                                if (file.exists() && file.isFile() && file.canExecute()) {
-                                    foundPath = file.getAbsolutePath();
-                                    break;
-                                }
-                            }
-                        }
+                        String foundPath = getPath(target);
                         if (foundPath != null) {
                             System.out.println(target + " is " + foundPath);
                         } else {
@@ -52,7 +55,19 @@ public class Main {
                     }
                 }
             } else {
-                System.out.println(input + ": command not found");
+                String foundPath = getPath(command);
+                if (foundPath != null) {
+                    try {
+                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        pb.inheritIO();
+                        Process process = pb.start();
+                        process.waitFor();
+                    } catch (Exception e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                } else {
+                    System.out.println(input + ": command not found");
+                }
             }
         }
     }
