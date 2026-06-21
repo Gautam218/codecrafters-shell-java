@@ -80,6 +80,19 @@ public class Main {
         return null;
     }
 
+    static class Job {
+        int id;
+        Process process;
+        String command;
+        public Job(int id, Process process, String command) {
+            this.id = id;
+            this.process = process;
+            this.command = command;
+        }
+    }
+    static java.util.List<Job> backgroundJobs = new java.util.ArrayList<>();
+    static int nextJobId = 1;
+
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         while (true) {
@@ -91,6 +104,13 @@ public class Main {
             if (input.isEmpty()) continue;
 
             java.util.List<String> tokens = parseInput(input);
+            if (tokens.isEmpty()) continue;
+            
+            boolean runInBackground = false;
+            if (tokens.get(tokens.size() - 1).equals("&")) {
+                runInBackground = true;
+                tokens.remove(tokens.size() - 1);
+            }
             if (tokens.isEmpty()) continue;
             
             String redirectOutput = null;
@@ -232,7 +252,13 @@ public class Main {
                             }
                         }
                         Process process = pb.start();
-                        process.waitFor();
+                        if (runInBackground) {
+                            Job job = new Job(nextJobId++, process, String.join(" ", tokens));
+                            backgroundJobs.add(job);
+                            originalOut.println("[" + job.id + "] " + process.pid());
+                        } else {
+                            process.waitFor();
+                        }
                     } catch (Exception e) {
                         originalOut.println("Error: " + e.getMessage());
                     }
