@@ -45,7 +45,25 @@ public class Main {
             } else if (command.equals("cd")) {
                 if (parts.length > 1) {
                     String path = parts[1];
-                    java.io.File dir = new java.io.File(path);
+                    String currentDir = System.getProperty("user.dir");
+                    java.io.File dir;
+                    if (path.startsWith("~")) {
+                        String home = System.getenv("HOME");
+                        if (home == null) home = System.getProperty("user.home");
+                        dir = new java.io.File(path.replaceFirst("^~", home));
+                    } else {
+                        dir = new java.io.File(path);
+                        if (!dir.isAbsolute()) {
+                            dir = new java.io.File(currentDir, path);
+                        }
+                    }
+
+                    try {
+                        dir = dir.getCanonicalFile();
+                    } catch (Exception e) {
+                        dir = dir.getAbsoluteFile();
+                    }
+
                     if (dir.exists() && dir.isDirectory()) {
                         System.setProperty("user.dir", dir.getAbsolutePath());
                     } else {
