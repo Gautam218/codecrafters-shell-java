@@ -297,7 +297,10 @@ public class Main {
                                     try {
                                         byte[] buf = new byte[8192];
                                         int n;
-                                        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                                        while ((n = in.read(buf)) != -1) {
+                                            out.write(buf, 0, n);
+                                            out.flush();
+                                        }
                                         out.close();
                                     } catch (Exception e) {}
                                 }).start();
