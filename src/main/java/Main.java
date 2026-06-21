@@ -225,22 +225,21 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
-                java.util.List<Job> aliveJobs = new java.util.ArrayList<>();
-                for (Job job : backgroundJobs) {
-                    if (job.process.isAlive()) {
-                        aliveJobs.add(job);
-                    }
-                }
-                for (int i = 0; i < aliveJobs.size(); i++) {
-                    Job job = aliveJobs.get(i);
+                for (int i = 0; i < backgroundJobs.size(); i++) {
+                    Job job = backgroundJobs.get(i);
                     char sign = ' ';
-                    if (i == aliveJobs.size() - 1) {
+                    if (i == backgroundJobs.size() - 1) {
                         sign = '+';
-                    } else if (i == aliveJobs.size() - 2) {
+                    } else if (i == backgroundJobs.size() - 2) {
                         sign = '-';
                     }
-                    System.out.println("[" + job.id + "]" + sign + "  Running                 " + job.command + " &");
+                    if (job.process.isAlive()) {
+                        System.out.println("[" + job.id + "]" + sign + "  Running                 " + job.command + " &");
+                    } else {
+                        System.out.println("[" + job.id + "]" + sign + "  Done                    " + job.command);
+                    }
                 }
+                backgroundJobs.removeIf(j -> !j.process.isAlive());
             } else {
                 String foundPath = getPath(command);
                 if (foundPath != null) {
