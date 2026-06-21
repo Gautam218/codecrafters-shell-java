@@ -38,7 +38,7 @@ public class Main {
                             String[] paths = pathEnv.split(java.io.File.pathSeparator);
                             for (String p : paths) {
                                 java.io.File file = new java.io.File(p, target);
-                                if (file.exists() && file.isFile()) {
+                                if (file.exists() && file.isFile() && file.canExecute()) {
                                     foundPath = file.getAbsolutePath();
                                     break;
                                 }
