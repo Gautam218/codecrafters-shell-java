@@ -184,12 +184,11 @@ public class Main {
                     try {
                         ProcessBuilder pb = new ProcessBuilder(tokens);
                         pb.directory(new java.io.File(System.getProperty("user.dir")));
+                        pb.inheritIO();
                         if (redirectOutput != null) {
                             java.io.File f = new java.io.File(redirectOutput);
                             if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
                             pb.redirectOutput(f);
-                        } else {
-                            pb.inheritIO();
                         }
                         Process process = pb.start();
                         process.waitFor();
