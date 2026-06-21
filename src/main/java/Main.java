@@ -225,7 +225,11 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
-                // To be implemented
+                for (Job job : backgroundJobs) {
+                    if (job.process.isAlive()) {
+                        System.out.println("[" + job.id + "]+  Running                 " + job.command + " &");
+                    }
+                }
             } else {
                 String foundPath = getPath(command);
                 if (foundPath != null) {
