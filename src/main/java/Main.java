@@ -6,12 +6,20 @@ public class Main {
         StringBuilder currentToken = new StringBuilder();
         boolean inSingleQuote = false;
         boolean inDoubleQuote = false;
+        boolean escaping = false;
         boolean inToken = false;
         
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
             
-            if (c == '\'' && !inDoubleQuote) {
+            if (escaping) {
+                currentToken.append(c);
+                escaping = false;
+                inToken = true;
+            } else if (c == '\\' && !inSingleQuote && !inDoubleQuote) {
+                escaping = true;
+                inToken = true;
+            } else if (c == '\'' && !inDoubleQuote) {
                 inSingleQuote = !inSingleQuote;
                 inToken = true;
             } else if (c == '"' && !inSingleQuote) {
