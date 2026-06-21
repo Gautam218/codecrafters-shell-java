@@ -94,19 +94,23 @@ public class Main {
             if (tokens.isEmpty()) continue;
             
             String redirectOutput = null;
+            boolean appendOutput = false;
             String redirectError = null;
+            boolean appendError = false;
             for (int i = 0; i < tokens.size(); i++) {
                 String t = tokens.get(i);
-                if (t.equals(">") || t.equals("1>")) {
+                if (t.equals(">") || t.equals("1>") || t.equals(">>") || t.equals("1>>")) {
                     if (i + 1 < tokens.size()) {
                         redirectOutput = tokens.get(i + 1);
+                        appendOutput = t.equals(">>") || t.equals("1>>");
                         tokens.remove(i);
                         tokens.remove(i);
                         i--;
                     }
-                } else if (t.equals("2>")) {
+                } else if (t.equals("2>") || t.equals("2>>")) {
                     if (i + 1 < tokens.size()) {
                         redirectError = tokens.get(i + 1);
+                        appendError = t.equals("2>>");
                         tokens.remove(i);
                         tokens.remove(i);
                         i--;
@@ -129,7 +133,7 @@ public class Main {
                     f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
                 }
                 if (f.getParentFile() != null) f.getParentFile().mkdirs();
-                fileOut = new java.io.PrintStream(new java.io.FileOutputStream(f));
+                fileOut = new java.io.PrintStream(new java.io.FileOutputStream(f, appendOutput));
                 System.setOut(fileOut);
             }
             if (redirectError != null) {
@@ -138,7 +142,7 @@ public class Main {
                     f = new java.io.File(System.getProperty("user.dir"), redirectError);
                 }
                 if (f.getParentFile() != null) f.getParentFile().mkdirs();
-                fileErr = new java.io.PrintStream(new java.io.FileOutputStream(f));
+                fileErr = new java.io.PrintStream(new java.io.FileOutputStream(f, appendError));
                 System.setErr(fileErr);
             }
 
@@ -210,12 +214,20 @@ public class Main {
                         if (redirectOutput != null) {
                             java.io.File f = new java.io.File(redirectOutput);
                             if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
-                            pb.redirectOutput(f);
+                            if (appendOutput) {
+                                pb.redirectOutput(ProcessBuilder.Redirect.appendTo(f));
+                            } else {
+                                pb.redirectOutput(f);
+                            }
                         }
                         if (redirectError != null) {
                             java.io.File f = new java.io.File(redirectError);
                             if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectError);
-                            pb.redirectError(f);
+                            if (appendError) {
+                                pb.redirectError(ProcessBuilder.Redirect.appendTo(f));
+                            } else {
+                                pb.redirectError(f);
+                            }
                         }
                         Process process = pb.start();
                         process.waitFor();
