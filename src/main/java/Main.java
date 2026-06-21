@@ -281,7 +281,19 @@ public class Main {
                         }
                         Process process = pb.start();
                         if (runInBackground) {
-                            Job job = new Job(nextJobId++, process, String.join(" ", tokens));
+                            int newJobId = 1;
+                            while (true) {
+                                boolean found = false;
+                                for (Job j : backgroundJobs) {
+                                    if (j.id == newJobId) {
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if (!found) break;
+                                newJobId++;
+                            }
+                            Job job = new Job(newJobId, process, String.join(" ", tokens));
                             backgroundJobs.add(job);
                             originalOut.println("[" + job.id + "] " + process.pid());
                         } else {
