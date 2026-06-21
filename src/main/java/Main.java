@@ -94,13 +94,22 @@ public class Main {
             if (tokens.isEmpty()) continue;
             
             String redirectOutput = null;
+            String redirectError = null;
             for (int i = 0; i < tokens.size(); i++) {
-                if (tokens.get(i).equals(">") || tokens.get(i).equals("1>")) {
+                String t = tokens.get(i);
+                if (t.equals(">") || t.equals("1>")) {
                     if (i + 1 < tokens.size()) {
                         redirectOutput = tokens.get(i + 1);
                         tokens.remove(i);
                         tokens.remove(i);
-                        break;
+                        i--;
+                    }
+                } else if (t.equals("2>")) {
+                    if (i + 1 < tokens.size()) {
+                        redirectError = tokens.get(i + 1);
+                        tokens.remove(i);
+                        tokens.remove(i);
+                        i--;
                     }
                 }
             }
@@ -189,6 +198,11 @@ public class Main {
                             java.io.File f = new java.io.File(redirectOutput);
                             if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
                             pb.redirectOutput(f);
+                        }
+                        if (redirectError != null) {
+                            java.io.File f = new java.io.File(redirectError);
+                            if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectError);
+                            pb.redirectError(f);
                         }
                         Process process = pb.start();
                         process.waitFor();
