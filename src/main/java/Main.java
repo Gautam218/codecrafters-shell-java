@@ -1,6 +1,35 @@
 import java.util.Scanner;
 
 public class Main {
+    private static java.util.List<String> parseInput(String input) {
+        java.util.List<String> tokens = new java.util.ArrayList<>();
+        StringBuilder currentToken = new StringBuilder();
+        boolean inSingleQuote = false;
+        boolean inToken = false;
+        
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            
+            if (c == '\'') {
+                inSingleQuote = !inSingleQuote;
+                inToken = true;
+            } else if (c == ' ' && !inSingleQuote) {
+                if (inToken) {
+                    tokens.add(currentToken.toString());
+                    currentToken.setLength(0);
+                    inToken = false;
+                }
+            } else {
+                currentToken.append(c);
+                inToken = true;
+            }
+        }
+        if (inToken) {
+            tokens.add(currentToken.toString());
+        }
+        return tokens;
+    }
+
     private static String getPath(String command) {
         String pathEnv = System.getenv("PATH");
         if (pathEnv != null) {
@@ -25,26 +54,27 @@ public class Main {
             String input = scanner.nextLine().trim();
             if (input.isEmpty()) continue;
 
-            String[] parts = input.split(" ");
-            String command = parts[0];
+            java.util.List<String> tokens = parseInput(input);
+            if (tokens.isEmpty()) continue;
+            String command = tokens.get(0);
 
             if (command.equals("exit")) {
                 int exitCode = 0;
-                if (parts.length > 1) {
+                if (tokens.size() > 1) {
                     try {
-                        exitCode = Integer.parseInt(parts[1]);
+                        exitCode = Integer.parseInt(tokens.get(1));
                     } catch (NumberFormatException e) {
                         // fallback to 0
                     }
                 }
                 System.exit(exitCode);
             } else if (command.equals("echo")) {
-                System.out.println(input.substring(command.length() + 1));
+                System.out.println(String.join(" ", tokens.subList(1, tokens.size())));
             } else if (command.equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
             } else if (command.equals("cd")) {
-                if (parts.length > 1) {
-                    String path = parts[1];
+                if (tokens.size() > 1) {
+                    String path = tokens.get(1);
                     String currentDir = System.getProperty("user.dir");
                     java.io.File dir;
                     if (path.startsWith("~")) {
@@ -71,8 +101,8 @@ public class Main {
                     }
                 }
             } else if (command.equals("type")) {
-                if (parts.length > 1) {
-                    String target = parts[1];
+                if (tokens.size() > 1) {
+                    String target = tokens.get(1);
                     if (target.equals("echo") || target.equals("exit") || target.equals("type") || target.equals("pwd") || target.equals("cd")) {
                         System.out.println(target + " is a shell builtin");
                     } else {
@@ -88,7 +118,7 @@ public class Main {
                 String foundPath = getPath(command);
                 if (foundPath != null) {
                     try {
-                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        ProcessBuilder pb = new ProcessBuilder(tokens);
                         pb.directory(new java.io.File(System.getProperty("user.dir")));
                         pb.inheritIO();
                         Process process = pb.start();
