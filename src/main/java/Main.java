@@ -26,6 +26,31 @@ public class Main {
                 System.exit(exitCode);
             } else if (command.equals("echo")) {
                 System.out.println(input.substring(command.length() + 1));
+            } else if (command.equals("type")) {
+                if (parts.length > 1) {
+                    String target = parts[1];
+                    if (target.equals("echo") || target.equals("exit") || target.equals("type")) {
+                        System.out.println(target + " is a shell builtin");
+                    } else {
+                        String pathEnv = System.getenv("PATH");
+                        String foundPath = null;
+                        if (pathEnv != null) {
+                            String[] paths = pathEnv.split(java.io.File.pathSeparator);
+                            for (String p : paths) {
+                                java.io.File file = new java.io.File(p, target);
+                                if (file.exists() && file.isFile()) {
+                                    foundPath = file.getAbsolutePath();
+                                    break;
+                                }
+                            }
+                        }
+                        if (foundPath != null) {
+                            System.out.println(target + " is " + foundPath);
+                        } else {
+                            System.out.println(target + ": not found");
+                        }
+                    }
+                }
             } else {
                 System.out.println(input + ": command not found");
             }
