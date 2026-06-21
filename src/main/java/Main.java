@@ -119,6 +119,10 @@ public class Main {
 
             java.io.PrintStream originalOut = System.out;
             java.io.PrintStream fileOut = null;
+            
+            java.io.PrintStream originalErr = System.err;
+            java.io.PrintStream fileErr = null;
+
             if (redirectOutput != null) {
                 java.io.File f = new java.io.File(redirectOutput);
                 if (!f.isAbsolute()) {
@@ -127,6 +131,15 @@ public class Main {
                 if (f.getParentFile() != null) f.getParentFile().mkdirs();
                 fileOut = new java.io.PrintStream(new java.io.FileOutputStream(f));
                 System.setOut(fileOut);
+            }
+            if (redirectError != null) {
+                java.io.File f = new java.io.File(redirectError);
+                if (!f.isAbsolute()) {
+                    f = new java.io.File(System.getProperty("user.dir"), redirectError);
+                }
+                if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                fileErr = new java.io.PrintStream(new java.io.FileOutputStream(f));
+                System.setErr(fileErr);
             }
 
             try {
@@ -217,6 +230,10 @@ public class Main {
                 if (fileOut != null) {
                     fileOut.close();
                     System.setOut(originalOut);
+                }
+                if (fileErr != null) {
+                    fileErr.close();
+                    System.setErr(originalErr);
                 }
             }
         }
