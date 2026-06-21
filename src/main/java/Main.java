@@ -153,6 +153,74 @@ public class Main {
             }
             
             if (tokens.isEmpty()) continue;
+
+            java.util.List<java.util.List<String>> pipelines = new java.util.ArrayList<>();
+            java.util.List<String> currentPipe = new java.util.ArrayList<>();
+            for (String t : tokens) {
+                if (t.equals("|")) {
+                    pipelines.add(currentPipe);
+                    currentPipe = new java.util.ArrayList<>();
+                } else {
+                    currentPipe.add(t);
+                }
+            }
+            pipelines.add(currentPipe);
+
+            if (pipelines.size() > 1) {
+                java.util.List<ProcessBuilder> pbs = new java.util.ArrayList<>();
+                for (java.util.List<String> pipeCmd : pipelines) {
+                    if (pipeCmd.isEmpty()) continue;
+                    ProcessBuilder pb = new ProcessBuilder(pipeCmd);
+                    pb.directory(new java.io.File(System.getProperty("user.dir")));
+                    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    pbs.add(pb);
+                }
+                
+                if (!pbs.isEmpty()) {
+                    pbs.get(0).redirectInput(ProcessBuilder.Redirect.INHERIT);
+                    if (redirectOutput != null) {
+                        java.io.File f = new java.io.File(redirectOutput);
+                        if (!f.isAbsolute()) f = new java.io.File(System.getProperty("user.dir"), redirectOutput);
+                        if (appendOutput) {
+                            pbs.get(pbs.size() - 1).redirectOutput(ProcessBuilder.Redirect.appendTo(f));
+                        } else {
+                            pbs.get(pbs.size() - 1).redirectOutput(f);
+                        }
+                    } else {
+                        pbs.get(pbs.size() - 1).redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                    }
+                    
+                    try {
+                        java.util.List<Process> processes = ProcessBuilder.startPipeline(pbs);
+                        Process lastProcess = processes.get(processes.size() - 1);
+                        if (runInBackground) {
+                            int newJobId = 1;
+                            while (true) {
+                                boolean found = false;
+                                for (Job j : backgroundJobs) {
+                                    if (j.id == newJobId) {
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if (!found) break;
+                                newJobId++;
+                            }
+                            Job job = new Job(newJobId, lastProcess, String.join(" ", tokens));
+                            backgroundJobs.add(job);
+                            System.out.println("[" + job.id + "] " + lastProcess.pid());
+                        } else {
+                            for (Process p : processes) {
+                                p.waitFor();
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                }
+                continue;
+            }
+
             String command = tokens.get(0);
 
             java.io.PrintStream originalOut = System.out;
