@@ -9,10 +9,24 @@ public class Main {
                 break;
             }
             String input = scanner.nextLine().trim();
-            if (input.equals("exit 0")) {
-                break;
+            if (input.isEmpty()) continue;
+
+            String[] parts = input.split(" ");
+            String command = parts[0];
+
+            if (command.equals("exit")) {
+                int exitCode = 0;
+                if (parts.length > 1) {
+                    try {
+                        exitCode = Integer.parseInt(parts[1]);
+                    } catch (NumberFormatException e) {
+                        // fallback to 0
+                    }
+                }
+                System.exit(exitCode);
+            } else {
+                System.out.println(input + ": command not found");
             }
-            System.out.println(input + ": command not found");
         }
     }
 }
